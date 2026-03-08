@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>CYBER Rekening Sorter</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Consolas,monospace;
+color:#00ff9f;
+overflow:hidden;
+background:black;
+}
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:-1;
+}
+
+.container{
+
+width:850px;
+margin:auto;
+margin-top:40px;
+
+background:rgba(0,0,0,0.65);
+backdrop-filter:blur(10px);
+
+padding:25px;
+
+border-radius:15px;
+
+box-shadow:
+0 0 20px #00ff9f,
+0 0 60px #00ff9f;
+
+}
+
+h1{
+text-align:center;
+text-shadow:0 0 15px #00ff9f;
+}
+
+textarea{
+
+width:100%;
+height:180px;
+
+background:black;
+color:#00ff9f;
+
+border:1px solid #00ff9f;
+border-radius:10px;
+
+padding:10px;
+
+margin-top:15px;
+
+}
+
+.buttons{
+
+text-align:center;
+margin-top:15px;
+
+}
+
+button{
+
+padding:10px 20px;
+margin:5px;
+
+background:black;
+
+color:#00ff9f;
+
+border:1px solid #00ff9f;
+
+border-radius:8px;
+
+cursor:pointer;
+
+transition:0.3s;
+
+}
+
+button:hover{
+
+background:#00ff9f;
+color:black;
+
+box-shadow:
+0 0 15px #00ff9f,
+0 0 30px #00ff9f;
+
+}
+
+.output{
+
+margin-top:20px;
+
+background:black;
+
+padding:15px;
+
+min-height:200px;
+
+border-radius:10px;
+
+border:1px solid #00ff9f;
+
+white-space:pre-line;
+
+}
+
+.stats{
+
+margin-top:10px;
+text-align:right;
+
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="container">
+
+<h1>PARTAI REKENING SORTER</h1>
+
+<textarea id="input" placeholder="Tempel data atau drag file txt..."></textarea>
+
+<div class="buttons">
+
+<button onclick="proses()">PROSES</button>
+<button onclick="copyData()">COPY</button>
+<button onclick="downloadTxt()">DOWNLOAD</button>
+<button onclick="clearAll()">CLEAR</button>
+
+</div>
+
+<div class="output" id="output"></div>
+
+<div class="stats" id="stats"></div>
+
+</div>
+
+<script>
+
+function proses(){
+
+let text=document.getElementById("input").value;
+
+let lines=text.split("\n");
+
+let rekening=[];
+
+lines.forEach(line=>{
+
+let match=line.match(/\d+/g);
+
+if(match){
+rekening.push(match.join(""));
+}
+
+});
+
+let unique=[...new Set(rekening)];
+
+unique.sort();
+
+document.getElementById("output").innerText=unique.join("\n");
+
+document.getElementById("stats").innerText="Total Rekening : "+unique.length;
+
+}
+
+function copyData(){
+
+let text=document.getElementById("output").innerText;
+
+navigator.clipboard.writeText(text);
+
+alert("Copied 🔥");
+
+}
+
+function clearAll(){
+
+input.value="";
+output.innerText="";
+stats.innerText="";
+
+}
+
+function downloadTxt(){
+
+let text=document.getElementById("output").innerText;
+
+let blob=new Blob([text],{type:"text/plain"});
+
+let a=document.createElement("a");
+
+a.href=URL.createObjectURL(blob);
+
+a.download="rekening.txt";
+
+a.click();
+
+}
+
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+
+canvas.height=window.innerHeight;
+canvas.width=window.innerWidth;
+
+let letters="01";
+letters=letters.split("");
+
+let fontSize=14;
+
+let columns=canvas.width/fontSize;
+
+let drops=[];
+
+for(let x=0;x<columns;x++)
+drops[x]=1;
+
+function draw(){
+
+ctx.fillStyle="rgba(0,0,0,0.05)";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="#00ff9f";
+ctx.font=fontSize+"px monospace";
+
+for(let i=0;i<drops.length;i++){
+
+let text=letters[Math.floor(Math.random()*letters.length)];
+
+ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+
+if(drops[i]*fontSize>canvas.height && Math.random()>0.975)
+drops[i]=0;
+
+drops[i]++;
+
+}
+
+}
+
+setInterval(draw,33);
+
+</script>
+
+</body>
+</html>
